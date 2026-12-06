@@ -1,3 +1,4 @@
+//nolint:testpackage // reads and blanks the unexported catchFile anchor
 package panics
 
 import (
