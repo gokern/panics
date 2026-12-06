@@ -1,4 +1,5 @@
-package panics // white-box: exercises Panic's unexported stack field.
+//nolint:testpackage // exercises the unexported stack field and the unexported renderers of Panic
+package panics
 
 import (
 	"errors"
