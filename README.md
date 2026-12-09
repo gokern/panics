@@ -70,6 +70,7 @@ happened.
 | `Recover(recovered any) *Panic` | the primitive, for a caller that owns its own `recover()` |
 | `Is(err error) bool` | is this, or does it wrap, a panic |
 | `As(err error) (*Panic, bool)` | reach `Value` and `StackTrace` |
+| `Describe(p *Panic) error` | the panic without its value, for an error tracker, a trace or a log: the type, the frames, never the value |
 | `ErrPanic` | the sentinel every `Panic` unwraps to |
 
 One rule is worth repeating outside the godoc, because nothing in a build or a
