@@ -78,6 +78,26 @@ passing test catches it: the `recover()` builtin must be called *directly* by th
 deferred function. A frame deeper it returns `nil`, `Recover` returns `nil` with
 it, and the panic keeps unwinding.
 
+## Reporting a panic without its value
+
+A panic value is whatever the panicking code passed to `panic`: a request body, a
+credential, a query. `Describe(p)` returns an error that names the panic and
+leaves that value out, for an error tracker, a trace or a log line:
+
+```go
+if p, ok := panics.As(err); ok {
+    tracker.Capture(panics.Describe(p))
+}
+```
+
+`Error()` reads `panic: <type of the value>`, for example `panic: string`. A
+value the runtime itself raised (an index out of range, a nil map write) keeps the
+runtime's own text after the type, because that text describes the failed
+operation and not application data. `StackTrace()` returns the same frames as
+`(*Panic).StackTrace`, so a tracker that groups by origin keeps doing so.
+`errors.Is(err, panics.ErrPanic)` holds, and neither `errors.As` nor `Unwrap`
+reaches the `*Panic` or its value.
+
 ## Adopting this in a package
 
 The conventions the `gokern` packages are written to, so that a consumer learns
@@ -96,12 +116,11 @@ with `fmt.Errorf("%w: %w", ErrYours, err)` and both questions keep an answer. A
 sentinel that stands in place of this one reads the same at the call site and
 silently switches off `panics.Is` and `panics.As` for everyone downstream.
 
-You will probably not need one. None of the `gokern` packages kept a sentinel of
-their own: `outboxer` shipped `ErrPublishPanicked` and `ErrCallbackPanicked` and
-removed both in 0.4.0, because where the panic arrived already said which
-function raised it. A task group that recovers at several points, and whose only
-question afterwards is what to retain past shutdown, has even less to name — it
-asks `panics.Is` and stops there.
+You will probably not need one. Where the panic arrives already says which
+function raised it, so a sentinel naming the caller adds little. A task group
+that recovers at several points, and whose only question afterwards is what to
+retain past shutdown, has even less to name: it asks `panics.Is` and stops
+there.
 
 **Filter on `panics.Is`.** `ErrPanic` is exported so that `errors.Is` answers
 correctly on a panic somebody wrapped by hand, not as the way to ask the question.
@@ -113,9 +132,8 @@ copy, nothing to let drift, and the sentinel stays on this side of the import.
 ## Scope
 
 `panics` is the shape of a recovered panic and nothing else: the value, and the
-stack it came from. Rendering belongs to an error-wrapping library such as
-[werr](https://github.com/gokern/werr); classifying a panic and naming its call
-site belong to whoever caught it. There are no formatters here, no global state,
+stack it came from. Rendering belongs to whatever wraps and prints errors in your program;
+classifying a panic and naming its call site belong to whoever caught it. There are no formatters here, no global state,
 and no `slog` integration.
 
 ## License

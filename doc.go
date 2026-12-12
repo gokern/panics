@@ -8,6 +8,9 @@
 //	    // errors.Is(err, panics.ErrPanic) holds.
 //	}
 //
+// [Describe] turns a [Panic] into an error that names it without the value, for
+// reports that must not carry what the panicking code passed to panic.
+//
 // Stacks are kept as program counters and symbolicated only when something
 // renders them, so a panic that is checked and discarded never pays for the
 // expensive part.
