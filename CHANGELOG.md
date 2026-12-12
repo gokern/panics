@@ -7,7 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- `Describe(*Panic) error`, an error that names a recovered panic without its value: `Error` is `panic: <type>`, followed by the runtime's own text when the value is a `runtime.Error` raised by the runtime itself; `StackTrace` returns the panic's frames; the chain reaches `ErrPanic` and nothing else, so neither `errors.As` nor `Unwrap` reaches the value. For reporting a panic to an error tracker, a trace or a log, where the value (request data, a credential) must not travel. Backwards compatible; a minor release.
+- `Describe(*Panic) error`, an error that names a recovered panic without its value: `Error` is `panic: <type>`, followed by the runtime's own text when the value is a `runtime.Error` raised by the runtime itself; `StackTrace` returns the panic's frames; the chain reaches `ErrPanic` and nothing else, so neither `errors.As` nor `Unwrap` reaches the value. For reporting a panic to an error tracker, a trace or a log, where the value (request data, a credential) must not travel.
 
 ## 1.0.0 — 2026-08-18
 
