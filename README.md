@@ -78,6 +78,26 @@ passing test catches it: the `recover()` builtin must be called *directly* by th
 deferred function. A frame deeper it returns `nil`, `Recover` returns `nil` with
 it, and the panic keeps unwinding.
 
+## Reporting a panic without its value
+
+A panic value is whatever the panicking code passed to `panic`: a request body, a
+credential, a query. `Describe(p)` returns an error that names the panic and
+leaves that value out, for an error tracker, a trace or a log line:
+
+```go
+if p, ok := panics.As(err); ok {
+    tracker.Capture(panics.Describe(p))
+}
+```
+
+`Error()` reads `panic: <type of the value>`, for example `panic: string`. A
+value the runtime itself raised (an index out of range, a nil map write) keeps the
+runtime's own text after the type, because that text describes the failed
+operation and not application data. `StackTrace()` returns the same frames as
+`(*Panic).StackTrace`, so a tracker that groups by origin keeps doing so.
+`errors.Is(err, panics.ErrPanic)` holds, and neither `errors.As` nor `Unwrap`
+reaches the `*Panic` or its value.
+
 ## Adopting this in a package
 
 The conventions the `gokern` packages are written to, so that a consumer learns
